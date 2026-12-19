@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   NotFoundException as HttpNotFoundException,
   Param,
   Post,
@@ -9,7 +10,9 @@ import {
   UnprocessableEntityException as HttpUnprocessableEntityException,
 } from '@nestjs/common';
 import { InvoicesService } from './invoices.service';
-import { ApiBody, ApiOkResponse } from '@nestjs/swagger';
+import { PdfGeneratorService } from 'src/pdf/pdf-generator.service';
+import { PDF_CACHE_CONTROL } from 'src/pdf/pdf.constants';
+import { ApiBody, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import { InvoiceDto } from './dto/invoice.dto';
 import { GetAllQueryDto } from 'src/common/dto/pagination-query.dto';
 
@@ -21,7 +24,10 @@ import {
 
 @Controller('invoices')
 export class InvoicesController {
-  constructor(readonly invoiceService: InvoicesService) {}
+  constructor(
+    readonly invoiceService: InvoicesService,
+    private readonly pdfGenerator: PdfGeneratorService,
+  ) {}
 
   @Get('/')
   @ApiOkResponse({
@@ -42,6 +48,46 @@ export class InvoicesController {
   async getInvoice(@Param('id') id: number): Promise<InvoiceDto> {
     try {
       return await this.invoiceService.get(id);
+    } catch (error: unknown) {
+      if (error instanceof NotFoundException) {
+        throw new HttpNotFoundException(error.message);
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  @Get('/:id/pdf')
+  @Header('Cache-Control', PDF_CACHE_CONTROL)
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Sales / service invoice PDF',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async getInvoicePdf(@Param('id') id: number) {
+    try {
+      return await this.pdfGenerator.invoice(await this.invoiceService.get(id));
+    } catch (error: unknown) {
+      if (error instanceof NotFoundException) {
+        throw new HttpNotFoundException(error.message);
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  @Get('/:id/official-receipt/pdf')
+  @Header('Cache-Control', PDF_CACHE_CONTROL)
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Official receipt PDF',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async getOfficialReceiptPdf(@Param('id') id: number) {
+    try {
+      return await this.pdfGenerator.officialReceipt(
+        await this.invoiceService.get(id),
+      );
     } catch (error: unknown) {
       if (error instanceof NotFoundException) {
         throw new HttpNotFoundException(error.message);

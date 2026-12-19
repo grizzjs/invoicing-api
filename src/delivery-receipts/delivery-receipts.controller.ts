@@ -2,13 +2,16 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import { DeliveryReceiptsService } from './delivery-receipts.service';
-import { ApiBody, ApiOkResponse } from '@nestjs/swagger';
+import { PdfGeneratorService } from 'src/pdf/pdf-generator.service';
+import { PDF_CACHE_CONTROL } from 'src/pdf/pdf.constants';
+import { ApiBody, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import { DeliveryReceiptDto } from './dto/delivery-receipt.dto';
 import { GetAllQueryDto } from 'src/common/dto/pagination-query.dto';
 import { NotFoundException } from 'src/exceptions';
@@ -18,7 +21,10 @@ import { UpdateDeliveryReceiptDto } from './dto/update-delivery-receipt.dto';
 
 @Controller('delivery-receipts')
 export class DeliveryReceiptsController {
-  constructor(readonly deliveryReceiptService: DeliveryReceiptsService) {}
+  constructor(
+    readonly deliveryReceiptService: DeliveryReceiptsService,
+    private readonly pdfGenerator: PdfGeneratorService,
+  ) {}
 
   @Get('/')
   @ApiOkResponse({
@@ -41,6 +47,27 @@ export class DeliveryReceiptsController {
   ): Promise<DeliveryReceiptDto> {
     try {
       return await this.deliveryReceiptService.get(id);
+    } catch (error: unknown) {
+      if (error instanceof NotFoundException) {
+        throw new HttpNotFoundException(error.message);
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  @Get('/:id/pdf')
+  @Header('Cache-Control', PDF_CACHE_CONTROL)
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Delivery receipt PDF',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async getDeliveryReceiptPdf(@Param('id') id: number) {
+    try {
+      return await this.pdfGenerator.deliveryReceipt(
+        await this.deliveryReceiptService.get(id),
+      );
     } catch (error: unknown) {
       if (error instanceof NotFoundException) {
         throw new HttpNotFoundException(error.message);

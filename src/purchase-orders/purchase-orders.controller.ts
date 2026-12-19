@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -9,9 +10,11 @@ import {
   Res,
 } from '@nestjs/common';
 import { PurchaseOrdersService } from './purchase-orders.service';
+import { PdfGeneratorService } from 'src/pdf/pdf-generator.service';
+import { PDF_CACHE_CONTROL } from 'src/pdf/pdf.constants';
 import { PurchaseOrderDto } from './dto/purchase-order.dto';
 import { GetAllQueryDto } from 'src/common/dto/pagination-query.dto';
-import { ApiBody, ApiOkResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto';
 import { NotFoundException as HttpNotFoundException } from '@nestjs/common';
@@ -20,7 +23,10 @@ import { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto';
 
 @Controller('purchase-orders')
 export class PurchaseOrdersController {
-  constructor(private readonly purchaseOrdersService: PurchaseOrdersService) {}
+  constructor(
+    private readonly purchaseOrdersService: PurchaseOrdersService,
+    private readonly pdfGenerator: PdfGeneratorService,
+  ) {}
 
   @Get('/')
   @ApiOkResponse({
@@ -45,6 +51,27 @@ export class PurchaseOrdersController {
   async getPurchaseOrder(@Param('id') id: number): Promise<PurchaseOrderDto> {
     try {
       return await this.purchaseOrdersService.get(id);
+    } catch (error: unknown) {
+      if (error instanceof NotFoundException) {
+        throw new HttpNotFoundException(error.message);
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  @Get('/:id/pdf')
+  @Header('Cache-Control', PDF_CACHE_CONTROL)
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Purchase order PDF',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async getPurchaseOrderPdf(@Param('id') id: number) {
+    try {
+      return await this.pdfGenerator.purchaseOrder(
+        await this.purchaseOrdersService.get(id),
+      );
     } catch (error: unknown) {
       if (error instanceof NotFoundException) {
         throw new HttpNotFoundException(error.message);
