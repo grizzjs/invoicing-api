@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -9,9 +10,11 @@ import {
   Res,
 } from '@nestjs/common';
 import { JobOrdersService } from './job-orders.service';
+import { PdfGeneratorService } from 'src/pdf/pdf-generator.service';
+import { PDF_CACHE_CONTROL } from 'src/pdf/pdf.constants';
 import { JobOrderDto } from './dto/job-order.dto';
 import { GetAllQueryDto } from 'src/common/dto/pagination-query.dto';
-import { ApiBody, ApiOkResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiProduces } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CreateJobOrderDto } from './dto/create-job-order.dto';
 import { NotFoundException as HttpNotFoundException } from '@nestjs/common';
@@ -20,7 +23,10 @@ import { UpdateJobOrderDto } from './dto/update-job-order.dto';
 
 @Controller('job-orders')
 export class JobOrdersController {
-  constructor(private readonly JobOrdersService: JobOrdersService) {}
+  constructor(
+    private readonly JobOrdersService: JobOrdersService,
+    private readonly pdfGenerator: PdfGeneratorService,
+  ) {}
 
   @Get('/')
   @ApiOkResponse({
@@ -45,6 +51,27 @@ export class JobOrdersController {
   async getJobOrder(@Param('id') id: number): Promise<JobOrderDto> {
     try {
       return await this.JobOrdersService.get(id);
+    } catch (error: unknown) {
+      if (error instanceof NotFoundException) {
+        throw new HttpNotFoundException(error.message);
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  @Get('/:id/pdf')
+  @Header('Cache-Control', PDF_CACHE_CONTROL)
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({
+    description: 'Job order PDF',
+    schema: { type: 'string', format: 'binary' },
+  })
+  async getJobOrderPdf(@Param('id') id: number) {
+    try {
+      return await this.pdfGenerator.jobOrder(
+        await this.JobOrdersService.get(id),
+      );
     } catch (error: unknown) {
       if (error instanceof NotFoundException) {
         throw new HttpNotFoundException(error.message);

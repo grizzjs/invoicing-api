@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { PdfModule } from 'src/pdf/pdf.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DeliveryReceipt } from './entities/delivery-receipt.entity';
 import { DeliveryState } from './entities/delivery-states.entity';
@@ -15,6 +16,7 @@ import { LineItemsService } from './line-items.service';
       DeliveryState,
       DeliveryReceiptLineItem,
     ]),
+    PdfModule,
   ],
   controllers: [DeliveryReceiptsController, LineItemsController],
   providers: [DeliveryReceiptsService, LineItemsService],
