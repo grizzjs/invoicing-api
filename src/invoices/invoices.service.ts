@@ -11,17 +11,17 @@ import {
 import { CreateInvoiceDto } from './dto/create-invoice.dto';
 import { DeliveryReceipt } from 'src/delivery-receipts/entities/delivery-receipt.entity';
 import { uniq } from 'ramda';
-import { JobOrder } from 'src/job-orders/entities/job-order.entity';
+import { CompletionReport } from 'src/completion-reports/entities/completion-report.entity';
 
 @Injectable()
 export class InvoicesService {
   constructor(
     @InjectRepository(Invoice)
     private invoiceRepository: Repository<Invoice>,
-    @InjectRepository(JobOrder)
-    private jobOrderRepository: Repository<JobOrder>,
     @InjectRepository(DeliveryReceipt)
     private deliveryReceiptRepository: Repository<DeliveryReceipt>,
+    @InjectRepository(CompletionReport)
+    private completionReportRepository: Repository<CompletionReport>,
   ) {}
 
   async getAll(
@@ -66,8 +66,11 @@ export class InvoicesService {
             purchaseOrderLineItem: true,
           },
         },
-        jobOrders: {
-          lineItems: true,
+        completionReports: {
+          jobOrder: true,
+          lineItems: {
+            jobOrderLineItem: true,
+          },
         },
       },
     });
@@ -77,7 +80,7 @@ export class InvoicesService {
 
   async create(invoiceDto: CreateInvoiceDto): Promise<InvoiceDto> {
     let drs: DeliveryReceipt[] = [];
-    let jos: JobOrder[] = [];
+    let crs: CompletionReport[] = [];
     let amount = 0;
     let customerId: number = -1;
     if (invoiceDto.deliveryReceipts) {
@@ -112,21 +115,28 @@ export class InvoicesService {
       customerId = customers[0];
     }
 
-    if (invoiceDto.jobOrders) {
-      jos = await this.jobOrderRepository.find({
+    if (invoiceDto.completionReports) {
+      crs = await this.completionReportRepository.find({
         where: {
-          id: In(invoiceDto.jobOrders),
+          id: In(invoiceDto.completionReports),
         },
         relations: {
-          customer: true,
-          lineItems: true,
+          jobOrder: {
+            customer: true,
+          },
+          lineItems: {
+            jobOrderLineItem: true,
+          },
         },
       });
 
-      const customers = uniq(jos.map((jo) => jo.customer.id));
-      amount = jos
-        .flatMap((jo) => jo.lineItems)
-        .reduce((result, li) => result + li.quantity * li.unitPrice, 0);
+      const customers = uniq(crs.map((cr) => cr.jobOrder.customer.id));
+      amount = crs
+        .flatMap((cr) => cr.lineItems)
+        .reduce(
+          (result, li) => result + li.quantity * li.jobOrderLineItem.unitPrice,
+          0,
+        );
 
       if (customers.length > 1)
         throw new UnprocessableEntityException(
@@ -155,7 +165,7 @@ export class InvoicesService {
       deliveryReceipts: invoiceDto?.deliveryReceipts?.map((id) => {
         return { id };
       }),
-      jobOrders: invoiceDto?.jobOrders?.map((id) => {
+      completionReports: invoiceDto?.completionReports?.map((id) => {
         return { id };
       }),
       amount,

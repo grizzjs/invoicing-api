@@ -3,7 +3,7 @@ import { IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
 import { CollectionDto } from 'src/collections/dto/collection.dto';
 import { CustomerDto } from 'src/customers/dto/customer.dto';
 import { DeliveryReceiptDto } from 'src/delivery-receipts/dto/delivery-receipt.dto';
-import { JobOrderDto } from 'src/job-orders/dto/job-order.dto';
+import { CompletionReportDto } from 'src/completion-reports/dto/completion-report.dto';
 
 export class InvoiceDto {
   @ApiProperty({ description: 'Unique identifier of the invoice' })
@@ -66,8 +66,8 @@ export class InvoiceDto {
   readonly collection: CollectionDto;
 
   @ApiPropertyOptional({
-    description: 'Job orders associated with the invoice',
-    type: [JobOrderDto],
+    description: 'Completion reports associated with the invoice',
+    type: [CompletionReportDto],
   })
-  jobOrders?: JobOrderDto[];
+  completionReports?: CompletionReportDto[];
 }

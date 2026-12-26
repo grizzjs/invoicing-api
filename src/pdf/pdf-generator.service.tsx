@@ -9,6 +9,7 @@ import { DateTime } from 'luxon';
 import type { ReactElement } from 'react';
 import type { CollectionDto } from 'src/collections/dto/collection.dto';
 import type { CustomerDto } from 'src/customers/dto/customer.dto';
+import type { CompletionReportDto } from 'src/completion-reports/dto/completion-report.dto';
 import type { DeliveryReceiptDto } from 'src/delivery-receipts/dto/delivery-receipt.dto';
 import type { InvoiceDto } from 'src/invoices/dto/invoice.dto';
 import type { JobOrderDto } from 'src/job-orders/dto/job-order.dto';
@@ -16,6 +17,7 @@ import type { PurchaseOrderDto } from 'src/purchase-orders/dto/purchase-order.dt
 import { buildStatementOfAccount } from './lib/statement-of-account';
 import { registerPdfFonts } from './pdf-fonts';
 import CollectionPDF from './templates/collection-pdf';
+import CompletionReportPDF from './templates/completion-report-pdf';
 import DeliveryReceiptPDF from './templates/delivery-receipt-pdf';
 import InvoicePDF from './templates/invoice-pdf';
 import JobOrderPDF from './templates/job-order-pdf';
@@ -47,6 +49,13 @@ export class PdfGeneratorService implements OnModuleInit {
     return this.render(
       <DeliveryReceiptPDF entity={deliveryReceipt} />,
       `delivery-receipt-${deliveryReceipt.id}.pdf`,
+    );
+  }
+
+  completionReport(completionReport: CompletionReportDto) {
+    return this.render(
+      <CompletionReportPDF entity={completionReport} />,
+      `completion-report-${completionReport.id}.pdf`,
     );
   }
 

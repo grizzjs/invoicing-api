@@ -11,8 +11,9 @@ import {
 import { Invoice } from 'src/invoices/entities/invoice.entity';
 import { CreateCollectionDto } from './dto/create-collection.dto';
 import { DeliveryReceipt } from 'src/delivery-receipts/entities/delivery-receipt.entity';
-import { JobOrder } from 'src/job-orders/entities/job-order.entity';
 import { DeliveryState } from 'src/delivery-receipts/entities/delivery-states.entity';
+import { CompletionReport } from 'src/completion-reports/entities/completion-report.entity';
+import { CompletionState } from 'src/completion-reports/entities/completion-states.entity';
 
 @Injectable()
 export class CollectionsService {
@@ -22,6 +23,8 @@ export class CollectionsService {
     private readonly collectionRepository: Repository<Collection>,
     @InjectRepository(DeliveryState)
     private deliveryStateRepository: Repository<DeliveryState>,
+    @InjectRepository(CompletionState)
+    private completionStateRepository: Repository<CompletionState>,
   ) {}
 
   async getAll(
@@ -114,12 +117,33 @@ export class CollectionsService {
       await queryRunner.manager.save(deliveryStateModels);
 
       await queryRunner.manager.update(
-        JobOrder,
+        CompletionReport,
         { invoice: { id: In(invoiceIds) } },
         {
-          status: 'Completed',
+          status: 'Paid',
         },
       );
+
+      const completionReports = await queryRunner.manager.find(
+        CompletionReport,
+        {
+          where: {
+            invoice: { id: In(invoiceIds) },
+          },
+        },
+      );
+
+      const completionStateModels = completionReports.map((report) =>
+        this.completionStateRepository.create({
+          status: 'Paid',
+          date: new Date(),
+          completionReport: {
+            id: report.id,
+          },
+        }),
+      );
+
+      await queryRunner.manager.save(completionStateModels);
 
       await queryRunner.commitTransaction();
       return collection;

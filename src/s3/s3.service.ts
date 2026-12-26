@@ -8,6 +8,7 @@ import * as config from '@nestjs/config';
 export type RESOURCES =
   | 'customer'
   | 'delivery-receipt'
+  | 'completion-report'
   | 'invoices'
   | 'purchase-order'
   | 'collection-receipt';

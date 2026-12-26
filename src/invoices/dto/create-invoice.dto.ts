@@ -34,11 +34,11 @@ export class CreateInvoiceDto {
   deliveryReceipts?: number[];
 
   @ApiPropertyOptional({
-    description: 'Job orders associated with the invoice',
+    description: 'Completion reports associated with the invoice',
     type: () => [Number],
     required: false,
   })
   @IsArray()
   @IsOptional()
-  jobOrders?: number[];
+  completionReports?: number[];
 }

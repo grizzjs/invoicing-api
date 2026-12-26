@@ -3,9 +3,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { JobOrder } from './job-order.entity';
+import { CompletionReportLineItem } from 'src/completion-reports/entities/completion-report-line-item.entity';
 import { ColumnNumericTransformer } from 'src/common/util/column-numeric-transformer.util';
 
 @Entity()
@@ -35,4 +37,10 @@ export class JobOrderLineItem {
   @JoinColumn({ name: 'job_order_id' })
   @ManyToOne(() => JobOrder, (jobOrder) => jobOrder.lineItems)
   jobOrder: JobOrder;
+
+  @OneToMany(
+    () => CompletionReportLineItem,
+    (completionReportLineItem) => completionReportLineItem.jobOrderLineItem,
+  )
+  completions: CompletionReportLineItem[];
 }

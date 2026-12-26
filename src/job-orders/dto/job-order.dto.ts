@@ -1,7 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsDate,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { CustomerDto } from 'src/customers/dto/customer.dto';
-import { InvoiceDto } from 'src/invoices/dto/invoice.dto';
+import {
+  CompletionReportDto,
+  CompletionReportLineItemDto,
+} from 'src/completion-reports/dto/completion-report.dto';
 
 export class JobOrderLineItemDto {
   @ApiProperty({ description: 'ID of the line item' })
@@ -27,6 +38,16 @@ export class JobOrderLineItemDto {
   @ApiProperty({ description: 'Unit price of the product in line item' })
   @IsNumber()
   unitPrice: number;
+
+  @ApiProperty({
+    description:
+      'Completion report line items related to this job order line item',
+    type: () => [CompletionReportLineItemDto],
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CompletionReportLineItemDto)
+  completions: CompletionReportLineItemDto[];
 }
 
 export class JobOrderDto {
@@ -63,14 +84,6 @@ export class JobOrderDto {
   })
   customer: CustomerDto;
 
-  @ApiPropertyOptional({
-    description: 'Invoice associated with the Job order',
-    type: () => InvoiceDto,
-    nullable: true,
-  })
-  @IsOptional()
-  invoice?: InvoiceDto;
-
   @ApiProperty({ description: 'Date the Job order was created' })
   @IsDate()
   createDate: Date;
@@ -80,4 +93,11 @@ export class JobOrderDto {
     type: [JobOrderLineItemDto],
   })
   lineItems: JobOrderLineItemDto[];
+
+  @ApiProperty({
+    description: 'Completion reports associated with the Job order',
+    type: () => CompletionReportDto,
+    isArray: true,
+  })
+  completionReports: CompletionReportDto[];
 }

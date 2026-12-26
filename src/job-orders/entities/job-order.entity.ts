@@ -7,8 +7,8 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Customer } from 'src/customers/entities/customer.entity';
-import { Invoice } from 'src/invoices/entities/invoice.entity';
 import { JobOrderLineItem } from './job-order-line-item.entity';
+import { CompletionReport } from 'src/completion-reports/entities/completion-report.entity';
 
 @Entity()
 export class JobOrder {
@@ -29,10 +29,12 @@ export class JobOrder {
   @ManyToOne(() => Customer)
   customer: Customer;
 
-  @JoinColumn({ name: 'invoice_id' })
-  @ManyToOne(() => Invoice, (invoice) => invoice.jobOrders)
-  invoice: Invoice;
-
   @OneToMany(() => JobOrderLineItem, (lineItem) => lineItem.jobOrder)
   lineItems: JobOrderLineItem[];
+
+  @OneToMany(
+    () => CompletionReport,
+    (completionReport) => completionReport.jobOrder,
+  )
+  completionReports: CompletionReport[];
 }
