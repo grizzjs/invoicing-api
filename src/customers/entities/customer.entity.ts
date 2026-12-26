@@ -27,6 +27,9 @@ export class Customer {
   @Column()
   tin: string;
 
+  @Column({ name: 'is_zero_rated', default: false })
+  isZeroRated: boolean;
+
   @Column({ nullable: true })
   notes: string;
 

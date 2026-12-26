@@ -24,6 +24,11 @@ export class CustomerDto {
   readonly tin: string;
 
   @ApiProperty({
+    description: 'Whether the customer is subject to zero-rated VAT',
+  })
+  readonly isZeroRated: boolean;
+
+  @ApiProperty({
     description: 'Notes for this customer',
     nullable: true,
   })

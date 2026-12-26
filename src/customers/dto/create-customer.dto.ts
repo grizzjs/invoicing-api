@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEmail, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateCustomerDto {
@@ -24,6 +24,14 @@ export class CreateCustomerDto {
   })
   @IsString()
   readonly tin?: string;
+
+  @ApiPropertyOptional({
+    description: 'Whether the customer is subject to zero-rated VAT',
+    default: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  readonly isZeroRated?: boolean;
 
   @ApiPropertyOptional({
     description: 'Notes for this customer',

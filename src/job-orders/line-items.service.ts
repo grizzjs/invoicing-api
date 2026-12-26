@@ -38,8 +38,10 @@ export class LineItemsService {
         },
       },
       relations: {
-        jobOrder: {
-          invoice: true,
+        completions: {
+          completionReport: {
+            invoice: true,
+          },
         },
       },
     });

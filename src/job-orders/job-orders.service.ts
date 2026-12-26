@@ -30,10 +30,23 @@ export class JobOrdersService {
   ): Promise<JobOrderDto[]> {
     if (!search)
       return this.jobOrderRepository.find({
+        select: {
+          completionReports: {
+            id: true,
+            invoice: {
+              id: true,
+            },
+            status: true,
+          },
+        },
         relations: {
           customer: true,
-          invoice: true,
-          lineItems: true,
+          lineItems: {
+            completions: true,
+          },
+          completionReports: {
+            invoice: true,
+          },
         },
         skip: pagination?.offset,
         take: pagination?.limit,
@@ -42,7 +55,6 @@ export class JobOrdersService {
     return this.jobOrderRepository
       .createQueryBuilder('job_order')
       .leftJoinAndSelect('job_order.customer', 'customer')
-      .leftJoinAndSelect('job_order.invoice', 'invoice')
       .leftJoinAndSelect('job_order.lineItems', 'line_items')
       .where(
         new Brackets((qb) => {
@@ -66,8 +78,14 @@ export class JobOrdersService {
       where: { id },
       relations: {
         customer: true,
-        invoice: true,
-        lineItems: true,
+        lineItems: {
+          completions: {
+            completionReport: {
+              invoice: true,
+            },
+            jobOrderLineItem: true,
+          },
+        },
       },
     });
     if (!jobOrder) throw new NotFoundException(JobOrder.name, `${id}`);

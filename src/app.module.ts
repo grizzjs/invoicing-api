@@ -11,6 +11,7 @@ import { InvoicesModule } from './invoices/invoices.module';
 import { CollectionsModule } from './collections/collections.module';
 import { S3Module } from './s3/s3.module';
 import { JobOrdersModule } from './job-orders/job-orders.module';
+import { CompletionReportsModule } from './completion-reports/completion-reports.module';
 import { AuthModule } from './auth/auth.module';
 
 @Module({
@@ -53,6 +54,7 @@ import { AuthModule } from './auth/auth.module';
     PurchaseOrdersModule,
     JobOrdersModule,
     DeliveryReceiptsModule,
+    CompletionReportsModule,
     InvoicesModule,
     CollectionsModule,
     S3Module,

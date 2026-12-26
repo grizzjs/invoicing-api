@@ -33,16 +33,16 @@ type InvoicePDF = {
 
 // ── Component ───────────────────────────────────────────────────────────────
 const OfficialReceiptPDF = ({ entity }: InvoicePDF) => {
-  const jobOrders = entity.jobOrders ?? [];
+  const completionReports = entity.completionReports ?? [];
   const lineItems =
-    (jobOrders.length > 0
-      ? jobOrders.flatMap((jobOrder) =>
-          (jobOrder.lineItems ?? []).map((lineItem) => ({
-            name: lineItem.name,
-            description: lineItem.description,
+    (completionReports.length > 0
+      ? completionReports.flatMap((completion) =>
+          completion.lineItems.map((lineItem) => ({
+            name: lineItem.jobOrderLineItem.name,
+            description: lineItem.jobOrderLineItem.description,
             quantity: lineItem.quantity,
-            unitPrice: lineItem.unitPrice,
-            amount: lineItem.quantity * lineItem.unitPrice,
+            unitPrice: lineItem.jobOrderLineItem.unitPrice,
+            amount: lineItem.quantity * lineItem.jobOrderLineItem.unitPrice,
           })),
         )
       : undefined) ||
@@ -64,9 +64,11 @@ const OfficialReceiptPDF = ({ entity }: InvoicePDF) => {
     0,
   );
 
-  const subTotal = totalAmount / 1.12;
-  const vatableSale = subTotal;
-  const vat = subTotal * 0.12;
+  const isZeroRated = entity.customer.isZeroRated;
+  const subTotal = isZeroRated ? totalAmount : totalAmount / 1.12;
+  const vatableSale = isZeroRated ? 0 : subTotal;
+  const zeroRatedSale = isZeroRated ? subTotal : 0;
+  const vat = isZeroRated ? 0 : subTotal * 0.12;
   const withholding = 0;
 
   return (
@@ -220,8 +222,10 @@ const OfficialReceiptPDF = ({ entity }: InvoicePDF) => {
             <Text style={{ ...tw('pl-3'), width: 120 }}>{format(0)}</Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
-            <Text style={{ ...tw('flex-1 pr-3') }}>VAT zero-rated Salte</Text>
-            <Text style={{ ...tw('pl-3'), width: 120 }}>{format(0)}</Text>
+            <Text style={{ ...tw('flex-1 pr-3') }}>VAT zero-rated Sale</Text>
+            <Text style={{ ...tw('pl-3'), width: 120 }}>
+              {format(zeroRatedSale)}
+            </Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
             <Text style={{ ...tw('flex-1 pr-3') }}>VAT (12%)</Text>
