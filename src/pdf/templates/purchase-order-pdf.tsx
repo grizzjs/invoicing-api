@@ -20,12 +20,6 @@ const tw = createTw({
   },
 });
 
-// ── Data ────────────────────────────────────────────────────────────────────
-const invoiceData = {
-  notes:
-    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi eleifend lobortis varius. Praesent orci est, finibus varius imperdiet et, accumsan id elit. Etiam dolor sapien, elementum eu molestie ut, eleifend vel nisl.',
-};
-
 type PurchaseOrderPDF = {
   entity: PurchaseOrderDto;
 };
@@ -166,12 +160,14 @@ const PurchaseOrderPDF = ({ entity }: PurchaseOrderPDF) => (
       </View>
 
       {/* Notes */}
-      <View style={tw('mt-6')}>
-        <Text style={tw('font-bold mb-1')}>Notes:</Text>
-        <Text style={tw('text-[8px] text-gray-500 leading-relaxed')}>
-          {invoiceData.notes}
-        </Text>
-      </View>
+      {entity.notes ? (
+        <View style={tw('mt-6')}>
+          <Text style={tw('font-bold mb-1')}>Notes:</Text>
+          <Text style={tw('text-[8px] text-gray-500 leading-relaxed')}>
+            {entity.notes}
+          </Text>
+        </View>
+      ) : null}
     </Page>
   </Document>
 );
