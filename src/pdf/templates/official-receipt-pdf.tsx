@@ -21,12 +21,6 @@ const tw = createTw({
   },
 });
 
-// ── Data ────────────────────────────────────────────────────────────────────
-const invoiceData = {
-  notes:
-    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi eleifend lobortis varius. Praesent orci est, finibus varius imperdiet et, accumsan id elit. Etiam dolor sapien, elementum eu molestie ut, eleifend vel nisl.',
-};
-
 type InvoicePDF = {
   entity: InvoiceDto;
 };
@@ -201,7 +195,7 @@ const OfficialReceiptPDF = ({ entity }: InvoicePDF) => {
 
         <View
           style={{
-            ...tw('mt-6 text-right text-gray-700 py-2 flex-column gap-2'),
+            ...tw('mt-6 text-right text-gray-700 py-2 flex-col gap-2'),
             fontFamily: 'NotoSansMono',
           }}
         >
@@ -247,12 +241,14 @@ const OfficialReceiptPDF = ({ entity }: InvoicePDF) => {
             </Text>
           </View>
         </View>
-        <View style={tw('mt-6')}>
-          <Text style={tw('font-bold mb-1')}>Notes:</Text>
-          <Text style={tw('text-[8px] text-gray-500 leading-relaxed')}>
-            {invoiceData.notes}
-          </Text>
-        </View>
+        {entity.notes ? (
+          <View style={tw('mt-6')}>
+            <Text style={tw('font-bold mb-1')}>Notes:</Text>
+            <Text style={tw('text-[8px] text-gray-500 leading-relaxed')}>
+              {entity.notes}
+            </Text>
+          </View>
+        ) : null}
       </Page>
     </Document>
   );
