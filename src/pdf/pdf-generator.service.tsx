@@ -81,14 +81,13 @@ export class PdfGeneratorService implements OnModuleInit {
   }
 
   /**
-   * @param period month the statement covers, formatted `yyyyMM`.
+   * @param period as-of date of the statement, formatted `yyyyMMdd`. The
+   * statement covers the month ending on that date.
    */
   statement(customer: CustomerDto, period: string) {
-    // The statement covers the month before `now`, so use the month after `period`.
-    const periodStart = DateTime.fromFormat(period, 'yyyyMM');
-    if (!periodStart.isValid)
-      throw new BadRequestException('period must be formatted as yyyyMM');
-    const now = periodStart.plus({ months: 1 });
+    const now = DateTime.fromFormat(period, 'yyyyMMdd');
+    if (!now.isValid)
+      throw new BadRequestException('period must be formatted as yyyyMMdd');
     const account = buildStatementOfAccount(customer.invoices ?? [], now);
     return this.render(
       <StatementPDF entity={customer} account={account} />,
