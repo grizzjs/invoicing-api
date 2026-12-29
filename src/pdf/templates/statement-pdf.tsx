@@ -119,11 +119,11 @@ const StatementPDF = ({ entity, account }: StatementPDF) => {
         {/* Table Header */}
         <View style={tw('flex-row border-b border-gray-200 pb-2 mb-1')}>
           <Text style={tw('w-[72px] font-bold')}>Date</Text>
-          <Text style={tw('w-[72px] flex-1  font-bold text-center')}>
+          <Text style={tw('w-[72px] flex-1 font-bold text-center')}>
             Description
           </Text>
-          <Text style={tw('w-[80px] font-bold text-right')}>Charge</Text>
           <Text style={tw('w-[80px] font-bold text-right')}>Credit</Text>
+          <Text style={tw('w-[80px] font-bold text-right')}>Charge</Text>
         </View>
 
         {/* Table Rows */}
@@ -150,7 +150,7 @@ const StatementPDF = ({ entity, account }: StatementPDF) => {
                 fontFamily: 'NotoSansMono',
               }}
             >
-              {item.charge ? format(item.charge) : `-`}
+              {item.credit ? format(item.credit) : `-`}
             </Text>
             <Text
               style={{
@@ -158,7 +158,7 @@ const StatementPDF = ({ entity, account }: StatementPDF) => {
                 fontFamily: 'NotoSansMono',
               }}
             >
-              {item.credit ? format(item.credit) : `-`}
+              {item.charge ? format(item.charge) : `-`}
             </Text>
           </View>
         ))}
