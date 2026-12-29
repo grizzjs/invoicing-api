@@ -34,6 +34,7 @@ export class CompletionReportsService {
     if (!search)
       return this.completionReportRepository.find({
         relations: {
+          invoice: true,
           jobOrder: {
             customer: true,
           },
@@ -44,6 +45,7 @@ export class CompletionReportsService {
 
     return this.completionReportRepository
       .createQueryBuilder('completion_report')
+      .leftJoinAndSelect('completion_report.invoice', 'invoice')
       .leftJoin('completion_report.lineItems', 'line_item')
       .leftJoin('line_item.jobOrderLineItem', 'job_order_line_item')
       .where(
@@ -72,6 +74,7 @@ export class CompletionReportsService {
     const completionReport = await this.completionReportRepository.findOne({
       where: { id },
       relations: {
+        invoice: true,
         jobOrder: {
           customer: true,
         },

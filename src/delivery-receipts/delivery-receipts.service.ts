@@ -34,6 +34,7 @@ export class DeliveryReceiptsService {
     if (!search)
       return this.deliveryReceiptRepository.find({
         relations: {
+          invoice: true,
           purchaseOrder: {
             customer: true,
           },
@@ -44,6 +45,7 @@ export class DeliveryReceiptsService {
 
     return this.deliveryReceiptRepository
       .createQueryBuilder('delivery_receipt')
+      .leftJoinAndSelect('delivery_receipt.invoice', 'invoice')
       .leftJoin('delivery_receipt.lineItems', 'line_item')
       .leftJoin('line_item.purchaseOrderLineItem', 'purchase_order_line_item')
       .where(
@@ -72,6 +74,7 @@ export class DeliveryReceiptsService {
     const deliveryReceipt = await this.deliveryReceiptRepository.findOne({
       where: { id },
       relations: {
+        invoice: true,
         purchaseOrder: {
           customer: true,
         },
